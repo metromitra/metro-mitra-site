@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="mr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>मेट्रो मित्र · Metro Mitra — पुणे मेट्रो मार्गदर्शक</title>
+    <meta
+      name="description"
+      content="पुणे मेट्रो लाईन 1, 2 आणि 3 साठी मराठीतलं, offline चालणारं unofficial मार्ग शोधणारं app. An unofficial, Marathi-first, offline route planner for Pune Metro."
+    />
+    <meta name="theme-color" content="#4B1C6B" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <style>
+      /* Mukta, bundled here so the page asks no other website for anything. SIL OFL, see fonts/OFL.txt. */
+      @font-face {
+        font-family: 'Mukta';
+        src: url('fonts/Mukta-Regular.woff') format('woff');
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Mukta';
+        src: url('fonts/Mukta-ExtraBold.woff') format('woff');
+        font-weight: 800;
+        font-display: swap;
+      }
+
+      :root {
+        --background: #f4f4f6;
+        --card: #ffffff;
+        --card-border: #d9d9de;
+        --text: #121212;
+        --text-secondary: #3d3d3d;
+        --primary: #4b1c6b;
+        --on-primary: #ffffff;
+        --warning-background: #fff3d6;
+        --warning-border: #b07a00;
+        --warning-text: #3a2500;
+        --line1: #7b2c8f;
+        --line2: #00727c;
+        --line3: #b0144f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font-family: 'Mukta', 'Noto Sans Devanagari', system-ui, sans-serif;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      a {
+        color: var(--primary);
+        font-weight: 800;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 800;
+        line-height: 1.3;
+      }
+      h2 {
+        font-size: 1.6rem;
+        margin: 0 0 0.5rem;
+      }
+      h3 {
+        font-size: 1.2rem;
+        margin: 1.5rem 0 0.25rem;
+      }
+      ul {
+        padding-left: 1.4rem;
+      }
+      li {
+        margin: 0.25rem 0;
+      }
+
+      .skip {
+        position: absolute;
+        left: -999px;
+      }
+      .skip:focus {
+        left: 1rem;
+        top: 1rem;
+        z-index: 1;
+        padding: 0.5rem 1rem;
+        background: var(--card);
+      }
+
+      header {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .header-inner {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 2rem 1rem 1.5rem;
+      }
+      header h1 {
+        font-size: 2.2rem;
+        margin: 0;
+      }
+      header p {
+        margin: 0.25rem 0 0;
+        font-size: 1.15rem;
+      }
+      .stripe {
+        display: flex;
+        height: 6px;
+      }
+      .stripe span {
+        flex: 1;
+      }
+
+      nav {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 1rem 1rem 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 1.25rem;
+        border: 2px solid var(--primary);
+        border-radius: 12px;
+        background: var(--card);
+        text-decoration: none;
+      }
+
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+      section.card {
+        margin: 1rem 0;
+        padding: 1.25rem 1.25rem 1rem;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+      }
+      .lines {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.75rem 0;
+        padding: 0;
+        list-style: none;
+      }
+      .lines li {
+        margin: 0;
+        padding: 0 0.75rem;
+        border-radius: 8px;
+        color: var(--on-primary);
+        font-weight: 800;
+      }
+      .notice {
+        padding: 1rem;
+        border: 2px solid var(--warning-border);
+        border-radius: 12px;
+        background: var(--warning-background);
+        color: var(--warning-text);
+      }
+      .muted {
+        color: var(--text-secondary);
+      }
+      .lang-divider {
+        margin: 2.5rem 0 1rem;
+        border: 0;
+        border-top: 2px solid var(--card-border);
+      }
+
+      footer {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 1rem 1rem 3rem;
+        color: var(--text-secondary);
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#mr">मजकुराकडे जा · Skip to content</a>
+
+    <header>
+      <div class="header-inner">
+        <h1>मेट्रो मित्र <span lang="en">· Metro Mitra</span></h1>
+        <p>पुणे मेट्रोसाठी मराठीतला मार्गदर्शक</p>
+        <p lang="en">A Marathi-first route planner for Pune Metro</p>
+      </div>
+      <div class="stripe" aria-hidden="true">
+        <span style="background: var(--line1)"></span>
+        <span style="background: var(--line2)"></span>
+        <span style="background: var(--line3)"></span>
+      </div>
+    </header>
+
+    <nav aria-label="भाषा आणि विभाग · Language and sections">
+      <a href="#mr">मराठी</a>
+      <a href="#en" lang="en">English</a>
+      <a href="#privacy">गोपनीयता धोरण</a>
+      <a href="#privacy-en" lang="en">Privacy policy</a>
+      <a href="#support">संपर्क · Contact</a>
+    </nav>
+
+    <main>
+      <!-- ============================== मराठी ============================== -->
+      <div id="mr">
+        <section class="card" aria-labelledby="about-mr">
+          <h2 id="about-mr">App बद्दल</h2>
+          <p>
+            कुठे जायचं ते सांगा. कुठली मेट्रो घ्यायची, कुठे लाईन बदलायची आणि कुठे उतरायचं, हे मेट्रो मित्र सोप्या
+            मराठीत सांगतं.
+          </p>
+          <ul class="lines" aria-label="लाईन्स">
+            <li style="background: var(--line1)">लाईन 1</li>
+            <li style="background: var(--line2)">लाईन 2</li>
+            <li style="background: var(--line3)">लाईन 3</li>
+          </ul>
+          <ul>
+            <li>तुमच्या जवळचं स्टेशन आणि दोन्ही दिशांची पुढची ट्रेन किती मिनिटांत.</li>
+            <li>कुठूनही कुठेही मार्ग: किती वेळ, किती वेळा लाईन बदल, किती तिकिटं.</li>
+            <li>प्रत्येक स्टेशनच्या पुढच्या, पहिल्या आणि शेवटच्या ट्रेनच्या वेळा.</li>
+            <li>इंटरनेटशिवाय चालतं. मोठी अक्षरं आणि जास्त contrast चा पर्याय.</li>
+            <li>मार्ग WhatsApp वर पाठवता येतो.</li>
+          </ul>
+          <p class="notice">
+            मेट्रो मित्र हे unofficial app आहे. Maha Metro किंवा PMRDA शी संबंध नाही. माहिती अंदाजे आहे.
+            प्रवासाआधी स्टेशनवरची अधिकृत माहिती बघा.
+          </p>
+        </section>
+
+        <section class="card" id="privacy" aria-labelledby="privacy-mr-title">
+          <h2 id="privacy-mr-title">गोपनीयता धोरण</h2>
+          <p class="muted">लागू तारीख: 18 डिसेंबर 2026</p>
+
+          <h3>थोडक्यात</h3>
+          <ul>
+            <li>तुमचं लोकेशन तुमच्या फोनमधून कधीच बाहेर जात नाही.</li>
+            <li>Login नाही, account नाही, जाहिराती नाहीत.</li>
+            <li>Analytics (app कसं वापरलं जातं याची मोजणी) बंद आहे.</li>
+            <li>
+              App crash झालं तर फक्त त्या चुकीची तांत्रिक माहिती Sentry ला जाते. त्यात तुमची वैयक्तिक माहिती
+              नसते.
+            </li>
+          </ul>
+
+          <h3>फोनवर काय साठवलं जातं</h3>
+          <p>
+            ही माहिती फक्त तुमच्या फोनवर, या app च्या स्वतःच्या जागेत राहते. ती आम्हाला किंवा इतर कोणालाही
+            पाठवली जात नाही.
+          </p>
+          <ul>
+            <li>
+              <strong>सेटिंग्ज:</strong> भाषा, अक्षरांचा आकार, जास्त contrast, घराचं स्टेशन, आणि पहिल्या वेळच्या
+              सूचना पाहिल्या की नाही.
+            </li>
+            <li>
+              <strong>प्रवास:</strong> अलीकडचे शेवटचे 5 प्रवास आणि तुम्ही सेव्ह केलेले प्रवास (कुठून आणि कुठे).
+            </li>
+            <li>
+              <strong>स्टेशन्स आणि वेळांची माहिती:</strong> आमच्या वेबसाइटवर नवी माहिती असेल तर app ती
+              डाउनलोड करून ठेवतं. ही सगळ्यांसाठी एकच public फाइल आहे. ती मागवताना app तुमच्याबद्दल काहीही
+              पाठवत नाही.
+            </li>
+          </ul>
+          <p>
+            App uninstall केलं किंवा फोनच्या सेटिंग्जमध्ये app ची माहिती (storage) clear केली की हे सगळं पुसलं
+            जातं.
+          </p>
+
+          <h3>लोकेशन</h3>
+          <ul>
+            <li>
+              जवळचं स्टेशन आणि तुमच्या ठिकाणापासूनचा मार्ग दाखवण्यासाठी app लोकेशन वापरतं, आणि तेही फक्त app उघडं
+              असताना.
+            </li>
+            <li>
+              लोकेशन फक्त फोनच्या memory मध्ये, app उघडं असेपर्यंत राहतं. ते फोनवर साठवलं जात नाही, आणि कुठेही
+              पाठवलं जात नाही: आम्हाला नाही, Sentry ला नाही, कोणालाच नाही.
+            </li>
+            <li>परवानगी दिली नाही तरी app चालतं. तेव्हा स्टेशन किंवा ठिकाण नावाने निवडा.</li>
+          </ul>
+
+          <h3>Crash reports (Sentry)</h3>
+          <p>
+            App बंद पडलं (crash झालं) तर चूक शोधण्यासाठी त्याची तांत्रिक माहिती Sentry या सेवेला पाठवली जाते:
+            कोडमध्ये चूक कुठे झाली, app ची आवृत्ती, आणि फोनचा प्रकार व Android/iOS ची आवृत्ती.
+          </p>
+          <p>
+            त्यात <strong>नसतं</strong>: तुमचं नाव, फोनचं नाव, लोकेशन, निवडलेली ठिकाणं किंवा स्टेशन्स, प्रवास,
+            तुम्ही कुठले screen उघडले, screenshots, किंवा IP address. Report पाठवण्याआधी app संदेशांमधून ठिकाणं
+            आणि coordinates काढून टाकतं, आणि Sentry ला IP address साठवू नका असं सेट केलं आहे. वापराची मोजणी
+            (sessions) किंवा performance tracking केलं जात नाही.
+          </p>
+
+          <h3>App चे updates</h3>
+          <p>
+            App उघडताना ते Expo (expo.dev) च्या सेवेला विचारतं की app साठी छोटी दुरुस्ती (update) आली आहे का.
+            या विनंतीत app ची आवृत्ती, Android की iOS, आणि app install करताना तयार झालेला एक random नंबर
+            असतो. हा नंबर फक्त updates पोहोचवण्यासाठी वापरला जातो; त्यावरून तुम्ही कोण आहात हे कळत नाही.
+            कोणत्याही वेबसाइटप्रमाणे Expo ला या विनंतीचा IP address दिसतो. त्यात तुमचं लोकेशन, ठिकाणं किंवा
+            प्रवास नसतात.
+          </p>
+
+          <h3>Login, जाहिराती, analytics</h3>
+          <ul>
+            <li>Login किंवा account नाही.</li>
+            <li>जाहिराती नाहीत.</li>
+            <li>Analytics नाहीत: तुम्ही app कसं वापरता याची कोणतीही माहिती गोळा केली जात नाही.</li>
+          </ul>
+
+          <h3>तुम्ही स्वतः पाठवलेली माहिती</h3>
+          <ul>
+            <li>
+              <strong>WhatsApp वर पाठवा:</strong> तुम्ही निवडलेल्या app मधून, तुम्ही निवडलेल्या व्यक्तीला
+              प्रवासाची माहिती जाते. आम्हाला ती मिळत नाही.
+            </li>
+            <li>
+              <strong>चूक कळवा:</strong> तुमच्या ईमेल app मध्ये नवा ईमेल उघडतो. तुम्ही तो पाठवला तरच आम्हाला
+              तुमचा ईमेल पत्ता आणि तुम्ही लिहिलेला मजकूर मिळतो. उत्तर देण्यासाठीच आम्ही तो वापरतो.
+            </li>
+          </ul>
+
+          <h3>बदल</h3>
+          <p>हे धोरण बदललं तर नवी आवृत्ती इथे, नव्या तारखेसह, ठेवली जाईल.</p>
+        </section>
+
+        <section class="card" id="support" aria-labelledby="support-mr">
+          <h2 id="support-mr">संपर्क आणि मदत</h2>
+          <p>
+            चुकीची वेळ, बंद स्टेशन, किंवा app मध्ये काही अडचण आली तर आम्हाला कळवा. App मध्ये सेटिंग्ज → “चूक कळवा”
+            वापरा, किंवा थेट ईमेल करा:
+          </p>
+          <p>
+            <a href="mailto:support@metromitra.example">support@metromitra.example</a>
+          </p>
+        </section>
+      </div>
+
+      <hr class="lang-divider" />
+
+      <!-- ============================== English ============================== -->
+      <div id="en" lang="en">
+        <section class="card" aria-labelledby="about-en">
+          <h2 id="about-en">About the app</h2>
+          <p>
+            Tell Metro Mitra where you are going. It tells you which metro to take, where to change
+            lines and where to get off, in simple Marathi or English.
+          </p>
+          <ul class="lines" aria-label="Lines">
+            <li style="background: var(--line1)">Line 1</li>
+            <li style="background: var(--line2)">Line 2</li>
+            <li style="background: var(--line3)">Line 3</li>
+          </ul>
+          <ul>
+            <li>Your nearest station, and minutes to the next train in each direction.</li>
+            <li>Routes from anywhere to anywhere: time, changes of line and tickets.</li>
+            <li>Next, first and last trains at every station.</li>
+            <li>Works offline. Large text and a high-contrast mode.</li>
+            <li>Share a route on WhatsApp.</li>
+          </ul>
+          <p class="notice">
+            Metro Mitra is an unofficial app. It is not connected with Maha Metro or PMRDA.
+            Information is approximate. Before you travel, check the official information at the
+            station.
+          </p>
+        </section>
+
+        <section class="card" id="privacy-en" aria-labelledby="privacy-en-title">
+          <h2 id="privacy-en-title">Privacy policy</h2>
+          <p class="muted">Effective date: 18 December 2026</p>
+
+          <h3>In short</h3>
+          <ul>
+            <li>Your location never leaves your phone.</li>
+            <li>No login, no account, no ads.</li>
+            <li>Analytics (counting how the app is used) are off.</li>
+            <li>
+              If the app crashes, only technical details of that error go to Sentry. They contain no
+              personal data.
+            </li>
+          </ul>
+
+          <h3>What is stored on your phone</h3>
+          <p>
+            This stays only on your phone, in the app's own storage. It is not sent to us or to
+            anyone else.
+          </p>
+          <ul>
+            <li>
+              <strong>Settings:</strong> language, text size, high contrast, home station, and
+              whether you have seen the first-run tips.
+            </li>
+            <li>
+              <strong>Trips:</strong> your last 5 recent trips and the trips you saved (from and
+              to).
+            </li>
+            <li>
+              <strong>Station and timetable data:</strong> if our website has newer data, the app
+              downloads and keeps it. This is one public file, the same for everyone. The app sends
+              nothing about you when it asks for it.
+            </li>
+          </ul>
+          <p>
+            Uninstalling the app, or clearing its storage in your phone's settings, deletes all of
+            this.
+          </p>
+
+          <h3>Location</h3>
+          <ul>
+            <li>
+              The app uses your location to show your nearest station and routes from where you are,
+              and only while the app is open.
+            </li>
+            <li>
+              Your location is held only in the phone's memory while the app is open. It is not
+              stored on the phone, and it is never sent anywhere: not to us, not to Sentry, not to
+              anyone.
+            </li>
+            <li>
+              The app works without location permission. You can then choose stations or places by
+              name.
+            </li>
+          </ul>
+
+          <h3>Crash reports (Sentry)</h3>
+          <p>
+            If the app crashes, technical details are sent to Sentry so that we can fix the error:
+            where in the code it happened, the app version, and the phone model and Android/iOS
+            version.
+          </p>
+          <p>
+            A report does <strong>not</strong> contain your name, your phone's name, your location,
+            the places or stations you chose, your trips, which screens you opened, screenshots, or
+            your IP address. Before a report is sent, the app removes places and coordinates from
+            error messages, and Sentry is set not to store IP addresses. There is no usage counting
+            (sessions) and no performance tracking.
+          </p>
+
+          <h3>App updates</h3>
+          <p>
+            When the app opens, it asks Expo’s update service (expo.dev) whether a small fix for the
+            app is available. The request contains the app version, Android or iOS, and a random
+            number created when the app was installed. That number is used only to deliver updates
+            and says nothing about who you are. Like any web server, Expo sees the IP address of the
+            request. It contains no location, places or trips.
+          </p>
+
+          <h3>Login, ads, analytics</h3>
+          <ul>
+            <li>No login or account.</li>
+            <li>No ads.</li>
+            <li>No analytics: nothing is collected about how you use the app.</li>
+          </ul>
+
+          <h3>What you choose to send</h3>
+          <ul>
+            <li>
+              <strong>Send on WhatsApp:</strong> the trip goes through the app you pick, to the
+              person you pick. We do not receive it.
+            </li>
+            <li>
+              <strong>Report a mistake:</strong> opens a new email in your email app. Only if you
+              send it do we receive your email address and what you wrote, and we use it only to
+              reply.
+            </li>
+          </ul>
+
+          <h3>Changes</h3>
+          <p>If this policy changes, the new version will be published here with a new date.</p>
+        </section>
+
+        <section class="card" id="support-en" aria-labelledby="support-en-title">
+          <h2 id="support-en-title">Contact and support</h2>
+          <p>
+            Found a wrong time, a closed station, or a problem in the app? Use Settings → “Report a
+            mistake” in the app, or email us:
+          </p>
+          <p>
+            <a href="mailto:support@metromitra.example">support@metromitra.example</a>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <p>
+        मेट्रो मित्र हे unofficial app आहे. Maha Metro किंवा PMRDA शी संबंध नाही.
+        <span lang="en">Metro Mitra is unofficial and not connected with Maha Metro or PMRDA.</span>
+      </p>
+      <p lang="en">
+        This site sets no cookies and loads nothing from other websites. Font: Mukta, under the
+        <a href="fonts/OFL.txt">SIL Open Font License</a>.
+      </p>
+    </footer>
+  </body>
+</html>
