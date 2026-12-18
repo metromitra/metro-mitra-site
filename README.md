@@ -26,3 +26,4 @@ GitHub Pages can publish only the repository root or a `docs/` folder from a bra
 
 Create a Static Web App with build preset **Custom**, app location `site`, no output location and
 no API. `staticwebapp.config.json` adds security headers.
+Site live.
